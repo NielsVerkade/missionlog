@@ -122,6 +122,20 @@ svg{display:block}
 .arow .btn{height:34px;flex:none}
 .hint{font-size:15px;color:var(--muted)}
 .hint q{display:block;quotes:none;background:var(--bg);border-radius:12px;padding:8px 12px;margin:6px 0;color:var(--ink);font-weight:600}
+/* Preferences: more air than the other sheets */
+.prefs{padding:6px 6px 2px}
+.prefs h2{margin-bottom:4px}
+.prefs>label{margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.prefs>label:first-of-type{margin-top:12px;padding-top:0;border-top:0}
+.prefs .skins{gap:12px}
+.prefs .skin{padding:14px;gap:12px}
+.prefs .days{gap:14px 16px}
+.prefs .days small{margin-top:2px}
+.prefs .hint{line-height:1.55}
+.prefs .hint q{padding:10px 14px;margin:8px 0}
+.prefs .acts{gap:10px;margin-top:14px}
+.prefs .btn{height:44px;padding:0 22px}
+.prefs .err-msg{margin-top:10px}
 .toast{position:fixed;z-index:60;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
 .toast button{color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:99px;min-height:36px;padding:0 14px;font-weight:800}
 .toast[hidden]{display:none}

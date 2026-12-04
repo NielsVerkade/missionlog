@@ -17,19 +17,19 @@
   UI.prefsSheet = () => {
     const cur = document.documentElement.dataset.skin || 'pebble', D = M.dueDays(S.prefs());
     const rows = [['dueFar', 'Calm', 'far', 'Days before the due date'], ['dueWarn', 'Warning', 'warn', 'Days before the due date'], ['dueErr', 'Urgent', 'err', '1 = tomorrow and today, 0 = today only']];
-    UI.sheet(`<h2>Preferences</h2>
+    UI.sheet(`<div class="prefs"><h2>Preferences</h2>
       <label>Theme on this device</label><div class="skins">${UI.SKINS.map(s => `<button class="skin ${s.id === cur ? 'on' : ''}" data-s="${s.id}" style="background:${s.c[0]};color:#2a2825"><span class="sw">${s.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${s.name}</button>`).join('')}</div>
       <label>Due date colours</label>
       <div class="days">${rows.map(([k, n, c, h]) => `<span><span class="chip ${c}">${n}</span><small>${h}</small></span><input class="f" type="number" inputmode="numeric" min="0" max="365" id="p-${k}" data-k="${k}" value="${D[k]}" aria-label="${n} colour from how many days before">`).join('')}</div>
       <div class="err-msg" id="pErr" hidden>Calm needs the most days, then Warning, then Urgent.</div>
       <label>Archive</label>
       <div class="days"><span>Archive done to-dos after<small>Days after ticking off. 0 = never.</small></span><input class="f" type="number" inputmode="numeric" min="0" max="3650" id="p-arch" value="${M.archiveDays(S.prefs())}" aria-label="Archive done to-dos after how many days"></div>
-      <div class="acts" style="margin-top:8px"><button class="btn sec" data-arch>Open archive</button></div>
+      <div class="acts"><button class="btn sec" data-arch>Open archive</button></div>
       <label>Backup</label>
       <div class="hint">A backup is one JSON file with all folders, groups, to-dos, settings and the archive. Your theme isn’t in it, because it belongs to this device.</div>
-      <div class="acts" style="margin-top:8px"><button class="btn sec" data-bk hidden>Download backup</button><button class="btn sec" data-rs>Restore from backup</button><input type="file" id="rsFile" accept=".json,application/json" hidden></div>
+      <div class="acts"><button class="btn sec" data-bk hidden>Download backup</button><button class="btn sec" data-rs>Restore from backup</button><input type="file" id="rsFile" accept=".json,application/json" hidden></div>
       <label>Ask Claude</label><div class="hint">From any Claude chat, including the phone app and Claude Code, ask Claude to change MissionLog for you. For example:<q>Add “Send the quote to Jansen” to MissionLog, folder Work, due Friday.</q><q>What’s overdue in MissionLog?</q><q>Mark “Book dentist” as done in MissionLog.</q>The theme follows the light or dark mode of your device.</div>
-      <div class="acts"><span class="sp"></span><button class="btn" data-x>Done</button></div>`, s => {
+      <div class="acts"><span class="sp"></span><button class="btn" data-x>Done</button></div></div>`, s => {
       s.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
         UI.applySkin(b.dataset.s); LS.set('skin', b.dataset.s); LS.set('skinChosen', true);
         s.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b));
