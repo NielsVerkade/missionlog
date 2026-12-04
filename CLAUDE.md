@@ -33,6 +33,10 @@ Theme is stored per device (localStorage). Due-date days and archive days are sh
 
 Publish with `publish_files`, slug above, `mode: "replace"`, listing `index.html`, `css/*`, `js/**` and `contract/readme.json`. Never publish `test/` or this file.
 
+## Git
+
+Local repo on branch `main`, to be pushed to the user's existing GitHub repo `missionlog`. The first commit is the last single-file version: to roll back the artifact, publish `index.html` from that commit with `mode: "replace"`. Commit after each change that gets published, so the repo matches what is live.
+
 ## Testing
 
 - Unit tests: `node --test "test/*.test.js"`
