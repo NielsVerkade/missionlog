@@ -1,10 +1,12 @@
-# MissionLog
+## MissionLog
 
 MissionLog is Niels's personal to-do list. It is a claude.ai artifact with its own database.
 
 - Artifact slug: `c5baa878-a371-4180-aff8-335cc7303c19`
 - URL: https://claude.ai/artifact/RR9tj3LniMY9m9uZUD9tTi
-- The page declares `db` with owner-only rules (`{path:"", read:"owner", write:"owner"}`).
+- The page declares `db` with owner-only rules (`{path:"", read:"owner", write:"owner"}`) and `downloads`.
+
+The slug and URL above belong to Niels. If you work for someone else (`get_artifact` on that slug fails, or a publish is refused as owner-only), don't publish to it: make the user their own copy with the steps under "Make your own copy" in `README.md`, then put their slug, URL and name here. Their copy can't push to the GitHub remote below; leave git to them.
 
 ## Data contract
 
