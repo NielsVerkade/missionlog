@@ -35,7 +35,7 @@ Publish with `publish_files`, slug above, `mode: "replace"`, listing `index.html
 
 ## Git
 
-Local repo on branch `main`, to be pushed to the user's existing GitHub repo `missionlog`. The first commit is the last single-file version: to roll back the artifact, publish `index.html` from that commit with `mode: "replace"`. Commit after each change that gets published, so the repo matches what is live.
+Branch `main`, pushed to `git@github.com:NielsVerkade/missionlog.git` over SSH (account authentication key). The first commit is the last single-file version: to roll back the artifact, publish `index.html` from that commit with `mode: "replace"`. Commit after each change that gets published, so the repo matches what is live.
 
 ## Testing
 
