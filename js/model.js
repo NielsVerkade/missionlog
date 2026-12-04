@@ -61,7 +61,60 @@
   }
   const monthKey = iso => { const d = new Date(iso); return isNaN(d) ? 'undated' : d.getFullYear() + '-' + pad(d.getMonth() + 1); };
 
-  const M = {SCHEMA, DUE_DEF, ARCHIVE_DEF, pad, ymd, parseYmd, addDays, uid, nowIso, byOrder, asList, dueDays, validDueDays, archiveDays, dueInfo, sortOpen, sections, nextOrder, azOrder, archiveDue, monthKey};
+  /* Backup: one JSON object holding every collection as {id: document}. meta/* is left out: the page rebuilds it. */
+  const BACKUP_FORMAT = 1;
+  const BACKUP_COLLS = ['folders', 'groups', 'todos', 'settings', 'archive'];
+  const isMap = v => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(d => d && typeof d === 'object' && !Array.isArray(d));
+  function makeBackup(data, exportedAt) {
+    const out = {app: 'MissionLog', format: BACKUP_FORMAT, schemaVersion: SCHEMA, exportedAt, data: {}};
+    for (const c of BACKUP_COLLS) out.data[c] = {...(data[c] || {})};
+    out.counts = backupCounts(out.data);
+    return out;
+  }
+  function backupCounts(d) {
+    return {
+      folders: Object.keys(d.folders || {}).length, groups: Object.keys(d.groups || {}).length, todos: Object.keys(d.todos || {}).length,
+      archived: Object.values(d.archive || {}).reduce((n, a) => n + Object.keys((a && a.items) || {}).length, 0)
+    };
+  }
+  /* Returns {ok: true, counts} or {ok: false, error} with a sentence the person can read. */
+  function validateBackup(b) {
+    if (!b || typeof b !== 'object' || b.app !== 'MissionLog') return {ok: false, error: 'This file isn’t a MissionLog backup.'};
+    if (b.format !== BACKUP_FORMAT) return {ok: false, error: 'This backup uses a format this version of MissionLog doesn’t know.'};
+    if (Number(b.schemaVersion) > SCHEMA) return {ok: false, error: 'This backup was made by a newer version of MissionLog. Reload the page and try again.'};
+    if (!b.data || typeof b.data !== 'object') return {ok: false, error: 'This backup has no data in it.'};
+    for (const c of BACKUP_COLLS) if (b.data[c] !== undefined && !isMap(b.data[c])) return {ok: false, error: `The “${c}” part of this backup is damaged.`};
+    for (const [id, t] of Object.entries(b.data.todos || {})) if (typeof t.title !== 'string' || typeof t.folderId !== 'string') return {ok: false, error: `To-do ${id} in this backup is damaged.`};
+    return {ok: true, counts: backupCounts(b.data)};
+  }
+  const stamp = d => String((d && (d.updatedAt || d.createdAt)) || '');
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* What a restore will write. merge: add what's missing, take the backup's copy only where it is newer, never delete.
+     replace: the data becomes exactly the backup. Returns {ops: [{path, data|null}], stats}. */
+  function planRestore(cur, bk, mode) {
+    const ops = [], stats = {add: 0, update: 0, remove: 0, keep: 0};
+    const archivedNow = new Set(Object.values(cur.archive || {}).flatMap(a => Object.keys((a && a.items) || {})));
+    for (const c of BACKUP_COLLS) {
+      const C = cur[c] || {}, B = bk[c] || {};
+      for (const [id, doc] of Object.entries(B)) {
+        const have = C[id], path = c + '/' + id;
+        if (!have) {
+          if (mode === 'merge' && c === 'todos' && archivedNow.has(id)) { stats.keep++; continue; }
+          ops.push({path, data: doc}); stats.add++;
+        } else if (mode === 'replace') {
+          if (same(have, doc)) stats.keep++; else { ops.push({path, data: doc}); stats.update++; }
+        } else if (c === 'archive') {
+          const items = {...(doc.items || {}), ...(have.items || {})};
+          if (same(items, have.items || {})) stats.keep++; else { ops.push({path, data: {...have, items}}); stats.update++; }
+        } else if (stamp(doc) > stamp(have)) { ops.push({path, data: doc}); stats.update++; }
+        else stats.keep++;
+      }
+      if (mode === 'replace') for (const id of Object.keys(C)) if (!(id in B)) { ops.push({path: c + '/' + id, data: null}); stats.remove++; }
+    }
+    return {ops, stats};
+  }
+
+  const M = {SCHEMA, DUE_DEF, ARCHIVE_DEF, BACKUP_FORMAT, BACKUP_COLLS, pad, ymd, parseYmd, addDays, uid, nowIso, byOrder, asList, dueDays, validDueDays, archiveDays, dueInfo, sortOpen, sections, nextOrder, azOrder, archiveDue, monthKey, makeBackup, backupCounts, validateBackup, planRestore};
   if (typeof module === 'object' && module.exports) module.exports = M;
   else { root.ML = root.ML || {}; root.ML.model = M; }
 })(typeof window !== 'undefined' ? window : globalThis);

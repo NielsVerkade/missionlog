@@ -1,6 +1,7 @@
 /* Stand-in for the artifact database, for local testing only (never published).
    Same calls the page uses: collection().get/onSnapshot, doc().get/set/delete/acquire.
-   window.__mock.fail = true makes every call fail as if offline; __mock.writes logs every write. */
+   window.__mock.fail = true makes every call fail as if offline; __mock.writes logs every write;
+   __mock.downloads collects saved files, __mock.declineDownload = true answers no. */
 (function () {
   const pad = n => String(n).padStart(2, '0');
   const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
@@ -49,5 +50,8 @@
       };
     }
   };
-  window.claude = {use: async name => (name === 'db' ? db : null)};
+  mock.downloads = [];
+  mock.declineDownload = false;
+  const downloads = {async save(r) { await gate(); if (mock.declineDownload) throw {code: 'declined'}; mock.downloads.push(r); return {status: 'saved'}; }};
+  window.claude = {use: async name => (name === 'db' ? db : name === 'downloads' ? downloads : null)};
 })();

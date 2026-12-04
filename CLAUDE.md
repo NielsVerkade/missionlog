@@ -24,6 +24,7 @@ One page, several files, loaded as plain scripts in the order listed in `index.h
 | `js/store.js` | The only code that talks to the database: subscriptions, offline write queue |
 | `js/archive.js` | Moves old done to-dos into `archive/YYYY-MM`; archive list and restore |
 | `js/contract.js` | Syncs `contract/readme.json` into `meta/readme` |
+| `js/backup.js` | Backup download (`downloads` capability) and restore from a picked file (merge or replace) |
 | `js/ui/*.js` | Sheets and toast, list rendering, actions, drag reorder, preferences |
 | `js/app.js` | Event wiring, folder routing (`#f-<id>`), start-up |
 
