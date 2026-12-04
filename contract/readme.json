@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "about": "MissionLog is the owner's personal to-do list. Read this before changing anything. Use db_list/db_query to read and db_write to change; every op on an existing document needs ifVersion from a fresh read; send one db_write at a time. If schemaVersion here is higher than the rules you know, follow this document.",
+  "collections": {
+    "folders/{id}": "name, order (number, lowest first), sort ('manual' or 'due'), createdAt, updatedAt",
+    "groups/{id}": "folderId, name, order (number, lowest first), collapsed (bool), createdAt",
+    "todos/{id}": "title, notes, folderId, groupId (or null), due ('YYYY-MM-DD' or null), done (bool), doneAt (ISO time or null), order, createdAt, updatedAt",
+    "settings/prefs": "dueFar (default 7), dueWarn (default 3), dueErr (default 1): whole days 0-365 with dueFar >= dueWarn >= dueErr; archiveDays (default 30, 0 = never archive). A 'theme' field may exist from version 1; it is only a starting value, the theme is now chosen per device.",
+    "archive/{YYYY-MM}": "One document per month of doneAt (archive/YYYY-MM-2 etc. when a month is large): {month, items: {todoId: todo + archivedAt}, updatedAt}. Read-only for Claude unless the owner asks to restore or delete an archived to-do.",
+    "meta/readme": "This document. The page rewrites it from contract/readme.json when the schema changes; do not edit it.",
+    "meta/archiver": "A lease document the page uses while archiving. Do not edit."
+  },
+  "rules": [
+    "New ids: prefix f, g or t plus letters and digits (e.g. t + base-36 timestamp).",
+    "New to-do: order = current time in ms, done false, doneAt null, notes ''. Always set createdAt and updatedAt (ISO).",
+    "Mark done: done true, doneAt now. Undo: done false, doneAt null. The page moves done items to the bottom of their group itself.",
+    "Done to-dos older than archiveDays are moved to archive/ by the page. To answer questions about old done work, also read archive/.",
+    "To restore an archived to-do: write it back to todos/{id} with done false and doneAt null (drop archivedAt), then remove it from the archive document's items.",
+    "Resolve folder and group names to ids with db_list first. Ask before creating a folder the user did not name.",
+    "Dates are the owner's local date (Europe/Amsterdam); 'Friday' means the coming Friday as YYYY-MM-DD.",
+    "Reordering folders or groups: rewrite order as 1, 2, 3... in the new sequence.",
+    "Deleting a group: set groupId of its to-dos to null, then delete the group. Deleting a folder: delete its to-dos and groups too, after confirming with the user.",
+    "Set updatedAt to now on every change."
+  ],
+  "dueColours": "Due chips are grey beyond dueFar days, calm within dueFar, warning within dueWarn, urgent within dueErr (1 = today and tomorrow), solid red when overdue."
+}

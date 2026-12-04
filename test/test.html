@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MissionLog test</title></head>
+<body>
+<p>Loading MissionLog with the stand-in database…</p>
+<script>
+/* Loads the real index.html with test/mock-db.js injected before the app scripts.
+   <base href="../"> makes every relative path resolve from the project folder. Never published. */
+(async () => {
+  const html = await (await fetch('../index.html', {cache: 'no-store'})).text();
+  const out = html
+    .replace('<head>', '<head><base href="../">')
+    .replace('<script src="js/util.js"><\/script>', '<script src="test/mock-db.js"><\/script>\n<script src="js/util.js"><\/script>');
+  document.open(); document.write(out); document.close();
+})();
+</script>
+</body>
+</html>
